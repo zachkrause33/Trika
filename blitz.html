@@ -192,6 +192,7 @@
   window.plausible=window.plausible||function(){(plausible.q=plausible.q||[]).push(arguments)},plausible.init=plausible.init||function(i){plausible.o=i||{}};
   plausible.init()
 </script>
+<script src="/stats.js"></script>
 <link rel="manifest" href="/manifest.json">
 <meta name="theme-color" content="#ea580c">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -391,6 +392,7 @@ function rndBoard(){
 }
 
 function startGame(){
+  window.track&&track('game_started',{mode:'blitz',length:currentMode});
   TOTAL_TIME=MODES[currentMode].totalTime;
   board=rndBoard();
   selected=[];score=0;foundCount=0;timer=TOTAL_TIME;busy=false;bestOp='plus';finalStats=null;
@@ -542,6 +544,7 @@ async function handleCorrect(result,cells){
 }
 
 function gameOver(){
+  window.track&&track('game_finished',{mode:'blitz',length:currentMode,score:score,found:foundCount});
   busy=true;stopTimer();
   finalStats={score,found:foundCount,bestOp,mode:currentMode};
   const bestKey=`trika-blitz-best-${currentMode}`;

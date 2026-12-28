@@ -19,6 +19,7 @@
   window.plausible=window.plausible||function(){(plausible.q=plausible.q||[]).push(arguments)},plausible.init=plausible.init||function(i){plausible.o=i||{}};
   plausible.init()
 </script>
+<script src="/stats.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,500;9..144,700&family=Inter:wght@500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
@@ -696,6 +697,7 @@ let lbActiveTab="mine",lbMineSubTab="all";
 let pendingSubmit=null;
 
 function startGame(){
+  window.track&&track('game_started',{mode:'trika'});
   hideModal('gameover');hideModal('leaderboard');
   engine=createEngine();
   const state=engine.init(0);
@@ -915,6 +917,7 @@ $('btn-hint').addEventListener('click',()=>{
 // GAME OVER
 // ============================================================
 function gameOver(){
+  window.track&&track('game_finished',{mode:'trika',score:score,found:foundCount});
   busy=true;stopTimer();
   const diff=difficultyFor(foundCount);
   finalStats={score,found:foundCount,bestStreak,level:diff.level};

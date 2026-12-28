@@ -183,6 +183,7 @@
   window.plausible=window.plausible||function(){(plausible.q=plausible.q||[]).push(arguments)},plausible.init=plausible.init||function(i){plausible.o=i||{}};
   plausible.init()
 </script>
+<script src="/stats.js"></script>
 <link rel="manifest" href="/manifest.json">
 <meta name="theme-color" content="#ea580c">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -412,6 +413,7 @@ function generateTarget(ops){
 }
 
 function startGame(){
+  window.track&&track('game_started',{mode:'precision'});
   const diff=difficultyFor(0);
   board=buildBoard(diff.maxNum);
   target=generateTarget(diff.ops);
@@ -585,6 +587,7 @@ async function handleCorrect(result,cells){
 // GAME OVER
 // ============================================================
 function gameOver(){
+  window.track&&track('game_finished',{mode:'precision',score:score,found:foundCount});
   busy=true;stopTimer();
   finalStats={score,found:foundCount,bestOp};
   const stored=JSON.parse(localStorage.getItem('trika-precision-best')||'{"score":0}');

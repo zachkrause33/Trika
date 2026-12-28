@@ -1,4 +1,4 @@
-const CACHE_NAME = 'trika-v2';
+const CACHE_NAME = 'trika-v3';
 const URLS_TO_CACHE = [
   '/',
   '/index.html',
@@ -6,7 +6,8 @@ const URLS_TO_CACHE = [
   '/blitz.html',
   '/precision.html',
   '/survival.html',
-  '/privacy.html'
+  '/privacy.html',
+  '/stats.js'
 ];
 
 self.addEventListener('install', e => {
@@ -24,6 +25,8 @@ self.addEventListener('activate', e => {
 });
 
 self.addEventListener('fetch', e => {
+  // Other sites' files (fonts, statistics) go straight to the network.
+  if (new URL(e.request.url).origin !== self.location.origin) return;
   e.respondWith(
     caches.match(e.request).then(cached => cached || fetch(e.request))
   );

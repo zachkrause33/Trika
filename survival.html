@@ -178,6 +178,7 @@
   window.plausible=window.plausible||function(){(plausible.q=plausible.q||[]).push(arguments)},plausible.init=plausible.init||function(i){plausible.o=i||{}};
   plausible.init()
 </script>
+<script src="/stats.js"></script>
 <link rel="manifest" href="/manifest.json">
 <meta name="theme-color" content="#ea580c">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -432,6 +433,7 @@ function updateSpeed(){
 }
 
 function startGame(){
+  window.track&&track('game_started',{mode:'survival'});
   initBoard();
   seedStartingBoard();
   selected=[];score=0;eqCount=0;busy=false;
@@ -571,6 +573,7 @@ async function checkAndClear(){
 }
 
 function gameOver(){
+  window.track&&track('game_finished',{mode:'survival',score:score,found:eqCount});
   gameRunning=false;stopTimers();
   const stored=JSON.parse(localStorage.getItem('trika-survival-best')||'null');
   const isNew=!stored||score>stored.score;
