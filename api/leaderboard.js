@@ -8,6 +8,10 @@ const BINS = {
   'survival:alltime':  '6a3ec94dda38895dfe042967',
 };
 
+// Letters (any language), digits, spaces, and a few harmless joiners.
+// Everything else is rejected, which rules out markup and contact details.
+const NAME_PATTERN = /^[\p{L}\p{N} _'-]{1,20}$/u;
+
 const VALID_GAMES = new Set(['numbers', 'blitz1', 'blitz5', 'precision', 'survival']);
 const VALID_BOARDS = new Set(['alltime']);
 
@@ -58,6 +62,9 @@ function validateEntry(game, entry) {
   if (!entry || typeof entry !== 'object') return 'missing entry';
   const { name, score } = entry;
   if (typeof name !== 'string' || name.length === 0 || name.length > 20) return 'invalid name';
+  // Names are shown on a public board to every player, so keep them to plain
+  // characters: no markup, and nothing that reads as contact details.
+  if (!NAME_PATTERN.test(name)) return 'name may only contain letters, numbers and spaces';
   if (typeof score !== 'number' || !Number.isFinite(score) || score <= 0) return 'invalid score';
   if (score > MAX_SCORES[game]) return 'score exceeds maximum';
 
