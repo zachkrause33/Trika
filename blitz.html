@@ -600,6 +600,9 @@ function lbSetName(n){localStorage.setItem('blitz-player-name',n);}
 function myRunsGet(){return JSON.parse(localStorage.getItem('blitz-my-runs')||'[]');}
 function myRunsSave(entry){const runs=myRunsGet();runs.unshift(entry);localStorage.setItem('blitz-my-runs',JSON.stringify(runs.slice(0,20)));}
 
+// Leaderboard names come from a public endpoint anyone can post to, so they
+// are untrusted input and must never reach innerHTML unescaped.
+function escName(v){return String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function lbRenderList(scores, myName, sortFn, labelFn){
   const el=$('lb-list');el.innerHTML='';
   if(!scores.length){el.innerHTML='<div style="text-align:center;color:var(--ink-soft);font-size:13px;padding:16px 0;">No scores yet — be the first!</div>';return;}
@@ -608,7 +611,7 @@ function lbRenderList(scores, myName, sortFn, labelFn){
     const row=document.createElement('div');row.className='lb-row';
     const rankClass=i===0?'gold':i===1?'silver':i===2?'bronze':'';
     const isMe=s.name===myName;
-    row.innerHTML=`<div class="lb-rank ${rankClass}">${i===0?'🥇':i===1?'🥈':i===2?'🥉':i+1}</div><div class="lb-name${isMe?' me':''}">${s.name}${isMe?' (you)':''}</div><div class="lb-score">${labelFn(s)}</div>`;
+    row.innerHTML=`<div class="lb-rank ${rankClass}">${i===0?'🥇':i===1?'🥈':i===2?'🥉':i+1}</div><div class="lb-name${isMe?' me':''}">${escName(s.name)}${isMe?' (you)':''}</div><div class="lb-score">${labelFn(s)}</div>`;
     el.appendChild(row);
   });
 }
@@ -648,10 +651,13 @@ async function lbLoad(){
   }catch(e){$('lb-status').textContent='Could not load — try again';}
 }
 
+// Must match the server's NAME_PATTERN in api/leaderboard.js.
+const NAME_OK=/^[\p{L}\p{N} _'-]{1,20}$/u;
 async function lbSubmit(){
   if(!finalStats||finalStats.score===0)return;
   const name=lbGetName()||$('lb-name-input').value.trim();
   if(!name){toast('Enter a name first');return;}
+  if(!NAME_OK.test(name)){toast('Letters, numbers and spaces only');return;}
   lbSetName(name);$('lb-name-input').value=name;
   $('lb-submit-btn').textContent='Submitting...';$('lb-submit-btn').disabled=true;
   const entry={name,score:finalStats.score,found:finalStats.found,mode:finalStats.mode,date:Date.now()};
